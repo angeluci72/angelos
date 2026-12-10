@@ -1,68 +1,71 @@
 # AngelOS
 
-AngelOS es un sistema para teléfonos táctiles pensado para personas mayores: lo más sencillo posible.
+*English · [Español](README.es.md)*
 
-- Pantalla de inicio con botones grandes: Llamar, Contactos, WhatsApp, Cámara y unas pocas apps más.
-- Disco de marcar con las cifras en círculo, como los teléfonos de antes. Llama directamente al 112.
-- **Botón de SOS** (pulsación larga en pantalla o deslizamiento largo desde el borde, también con el
-  teléfono bloqueado): manda un SMS a 5 contactos al momento y, en cuanto la tiene, su ubicación.
-- Sin navegador, para evitar trampas en enlaces.
-- Ajustes protegidos con el PIN de un familiar.
-- WhatsApp se actualiza solo, sin tienda de aplicaciones.
-- Sin cuenta de Google: las notificaciones y la ubicación por wifi van con [microG](https://microg.org).
+AngelOS is a touchscreen phone system designed for older people: as simple as it can possibly be.
 
-AngelOS se construye sobre [LineageOS](https://lineageos.org) 24.0 (Android 17). Este repositorio contiene
-solo lo propio de AngelOS. El dispositivo de pruebas es el Google Pixel 10a (`stallion`).
+- A home screen with big buttons: Call, Contacts, WhatsApp, Camera and a few other apps.
+- A dial with the digits in a circle, like the telephones of the past. It calls 112 directly.
+- **SOS button** (long press on screen, or a long swipe from the screen edge, even when the phone is
+  locked): it sends an SMS to 5 contacts right away and, as soon as it has it, their location.
+- No web browser, to avoid scams hidden in links.
+- Settings protected by a family member's PIN.
+- WhatsApp updates itself, without an app store.
+- No Google account: notifications and Wi-Fi location work through [microG](https://microg.org).
 
-> **Aviso.** El SOS es una ayuda, no un servicio de emergencias. No sustituye a una llamada al 112 y puede
-> fallar sin cobertura, sin saldo o sin ubicación. AngelOS se ofrece "TAL CUAL", sin garantías
-> (ver [LICENSE](LICENSE)).
+AngelOS is built on top of [LineageOS](https://lineageos.org) 24.0 (Android 17). This repository contains
+only what is specific to AngelOS. The test device is the Google Pixel 10a (`stallion`).
 
-## Contenido
+> **Notice.** SOS is an aid, not an emergency service. It does not replace a call to 112 (or your local
+> emergency number) and it may fail without signal, credit or location. AngelOS is provided "AS IS",
+> without warranties (see [LICENSE](LICENSE)).
 
-| Carpeta | Qué es |
+## Contents
+
+| Folder | What it is |
 |---|---|
-| `angelos.mk` | Configuración del producto: qué apps, permisos y ajustes lleva la ROM |
-| `apps/Launcher` | Pantalla de inicio, disco de marcar, PIN del familiar y sonido de arranque |
-| `apps/SettingsGate` | Pide el PIN antes de abrir cualquier pantalla de Ajustes |
-| `apps/Updater` | Actualiza WhatsApp desde whatsapp.com (con wifi, cargando y en reposo) |
-| `apps/SOS` | App de SOS ya firmada (`SOS.apk`) |
-| `sos-app` | Código fuente de la app de SOS (proyecto de Android Studio) |
-| `RemovePackages` | Apps de LineageOS que no se instalan (navegador, música, etc.) |
-| `permissions` | Permisos concedidos de serie |
-| `overlay`, `overlay-config` | APN desde la ROM y navegación por gestos de serie |
-| `microg` | Configuración por defecto de microG |
-| `patches` | Cambios sobre LineageOS (gesto de SOS, sin bienvenida de Trust, datos móviles) |
-| `bootanimation` | Animación de arranque (en Git LFS) |
-| `tools/preparar-movil.sh` | Deja listo un teléfono recién instalado |
+| `angelos.mk` | Product configuration: which apps, permissions and settings the ROM includes |
+| `apps/Launcher` | Home screen, dial, family PIN and boot sound |
+| `apps/SettingsGate` | Asks for the PIN before opening any Settings screen |
+| `apps/Updater` | Updates WhatsApp from whatsapp.com (on Wi-Fi, while charging and idle) |
+| `apps/SOS` | SOS app, already signed (`SOS.apk`) |
+| `sos-app` | Source code of the SOS app (Android Studio project) |
+| `RemovePackages` | LineageOS apps that are not installed (browser, music, etc.) |
+| `permissions` | Permissions granted by default |
+| `overlay`, `overlay-config` | APNs from the ROM and gesture navigation by default |
+| `microg` | Default configuration for microG |
+| `patches` | Changes to LineageOS (SOS gesture, no Trust welcome, mobile data on) |
+| `bootanimation` | Boot animation (in Git LFS) |
+| `tools/preparar-movil.sh` | Gets a freshly installed phone ready |
 
-## Qué NO incluye
+The user interface and the code comments are in Spanish.
 
-- **Archivos propietarios del fabricante** (controladores, firmware). En los Pixel se extraen de la imagen
-  de fábrica de Google con `extract-files.py` del árbol del dispositivo de LineageOS. No se pueden
-  redistribuir.
-- **Claves de firma.** Cada uno genera las suyas (`lineage/scripts/lineage-priv-template`).
-- **WhatsApp y microG.** Se descargan de sus webs oficiales:
-  [whatsapp.com/download/android](https://www.whatsapp.com/download/android) y
+## What it does NOT include
+
+- **Manufacturer proprietary files** (drivers, firmware). On Pixel phones they are extracted from Google's
+  factory image with `extract-files.py` from the LineageOS device tree. They cannot be redistributed.
+- **Signing keys.** Everyone generates their own (`lineage/scripts/lineage-priv-template`).
+- **WhatsApp and microG.** They are downloaded from their official websites:
+  [whatsapp.com/download/android](https://www.whatsapp.com/download/android) and
   [github.com/microg/GmsCore/releases](https://github.com/microg/GmsCore/releases).
 
-## Cómo se compila
+## How to build
 
-1. Descargar y preparar LineageOS 24.0 para el dispositivo según la guía de LineageOS.
-2. Clonar este repositorio en `vendor/angelos` y, en el makefile del dispositivo
-   (p. ej. `device/google/stallion/lineage_stallion.mk`), añadir:
+1. Download and set up LineageOS 24.0 for the device following the LineageOS guide.
+2. Clone this repository into `vendor/angelos` and add this line to the device makefile
+   (e.g. `device/google/stallion/lineage_stallion.mk`):
 
    ```make
    $(call inherit-product, vendor/angelos/angelos.mk)
    ```
 
-3. Aplicar los parches (y repetirlo tras cada `repo sync`):
+3. Apply the patches (and repeat after every `repo sync`):
 
    ```bash
    bash vendor/angelos/patches/aplicar.sh
    ```
 
-4. Compilar como cualquier LineageOS:
+4. Build it like any LineageOS:
 
    ```bash
    source build/envsetup.sh
@@ -70,25 +73,24 @@ solo lo propio de AngelOS. El dispositivo de pruebas es el Google Pixel 10a (`st
    m bacon
    ```
 
-## Cómo se prepara un teléfono
+## How to set up a phone
 
-1. Instalar la ROM (borrando datos en un teléfono nuevo).
-2. Con la depuración USB activada y los APK de microG y WhatsApp descargados:
+1. Install the ROM (wiping data on a new phone).
+2. With USB debugging enabled and the microG and WhatsApp APKs downloaded:
 
    ```bash
-   bash vendor/angelos/tools/preparar-movil.sh [carpeta con microg/ y whatsapp/]
+   bash vendor/angelos/tools/preparar-movil.sh [folder with microg/ and whatsapp/]
    ```
 
-   Comprueba las firmas, instala microG y WhatsApp con sus permisos y reinicia.
-3. Conectar el wifi, dar de alta WhatsApp y poner los contactos de SOS (pulsación larga en la hora > PIN).
+   It checks the signatures, installs microG and WhatsApp with their permissions and reboots.
+3. Connect to Wi-Fi, register WhatsApp and add the SOS contacts (long press on the clock > PIN).
 
-## Requisitos de la compilación de LineageOS
+## LineageOS build requirements
 
-- microG necesita una compilación `userdebug`: LineageOS 24 solo le permite hacerse pasar por los servicios
-  de Google en compilaciones depurables.
+- microG needs a `userdebug` build: LineageOS 24 only lets it stand in for Google services on debuggable
+  builds.
 
-## Licencia
+## License
 
-AngelOS se publica bajo la [Licencia Apache 2.0](LICENSE). Los nombres y marcas de terceros (Android,
-LineageOS, WhatsApp, Google, Pixel) pertenecen a sus dueños y se mencionan solo para describir
-compatibilidades.
+AngelOS is released under the [Apache License 2.0](LICENSE). Third-party names and trademarks (Android,
+LineageOS, WhatsApp, Google, Pixel) belong to their owners and are mentioned only to describe compatibility.
