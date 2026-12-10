@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  AngelOS: overlays activados de serie (/product/overlay/config/config.xml, ver OverlayConfigParser).
+  Navegación por gestos: el gesto de SOS (parches 0002 y 0003) solo existe con gestos. Antes la
+  activaba LineageSetupWizard (SetupWizardUtils.enableGesturalNavigation), que AngelOS ya no lleva.
+-->
+<config>
+    <overlay package="com.android.internal.systemui.navbar.gestural" enabled="true" />
+</config>

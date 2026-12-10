@@ -1,0 +1,16 @@
+// AngelOS: pantalla de inicio (app.angeluci.launcher)
+// Launcher3QuickStep se mantiene instalado porque da los gestos de navegación y la
+// pantalla de recientes. Este launcher gana como pantalla de inicio porque su filtro
+// HOME tiene priority 1, y eso solo se respeta en apps privilegiadas (priv-app).
+android_app {
+    name: "AngelOSLauncher",
+    srcs: ["src/**/*.java"],
+    sdk_version: "current",
+    product_specific: true,
+    privileged: true,
+    // Lista blanca del permiso CALL_PRIVILEGED: sin ella el sistema no arranca.
+    required: ["privapp-permissions-angelos.xml"],
+    optimize: {
+        enabled: false,
+    },
+}

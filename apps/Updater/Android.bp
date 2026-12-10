@@ -1,0 +1,15 @@
+// AngelOS: actualizador de WhatsApp (app.angeluci.updater).
+// Una vez al día, con wifi, cargando y el móvil en reposo, busca en whatsapp.com la versión
+// nueva, la descarga y la instala sin preguntar (INSTALL_PACKAGES, privilegiado). Android solo
+// acepta la actualización si va firmada con la misma clave que el WhatsApp instalado.
+android_app {
+    name: "AngelOSUpdater",
+    srcs: ["src/**/*.java"],
+    sdk_version: "current",
+    product_specific: true,
+    privileged: true,
+    required: ["privapp-permissions-angelos.xml"],
+    optimize: {
+        enabled: false,
+    },
+}

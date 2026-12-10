@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<!--
+  AngelOS: valores por defecto de microG. microG los lee de /system/etc/com.google.android.gms/settings.xml
+  cuando está instalado como app normal (play-services-base, SettingsProvider.gatherDefaultPreferences,
+  v0.3.18). Si el usuario cambia algo en microG, su valor manda sobre este.
+  Nombres de los ajustes: SettingsContract.kt de microG.
+-->
+<map>
+    <!-- Registro del dispositivo: lo necesitan las notificaciones push. -->
+    <boolean name="checkin_enable_service" value="true" />
+    <!-- Notificaciones push (Cloud Messaging): las de WhatsApp. -->
+    <boolean name="gcm_enable_mcs_service" value="true" />
+    <!-- Ubicación por wifi y por antenas con un servicio en línea: la del SOS dentro de casa. -->
+    <boolean name="location_wifi_mls" value="true" />
+    <boolean name="location_cell_mls" value="true" />
+    <!-- Positon: BeaconDB no tenía datos de la zona (prueba del 2026-11-28). -->
+    <string name="location_online_source">positon</string>
+    <!-- Aprender de las posiciones del GPS para la próxima vez. -->
+    <boolean name="location_wifi_learning" value="true" />
+    <boolean name="location_cell_learning" value="true" />
+</map>

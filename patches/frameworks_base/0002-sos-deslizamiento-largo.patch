@@ -1,0 +1,94 @@
+--- a/packages/SystemUI/src/com/android/systemui/navigationbar/gestural/BackPanelController.kt
++++ b/packages/SystemUI/src/com/android/systemui/navigationbar/gestural/BackPanelController.kt
+@@ -15,12 +15,15 @@
+  */
+ package com.android.systemui.navigationbar.gestural
+ 
++import android.content.ActivityNotFoundException
+ import android.content.Context
++import android.content.Intent
+ import android.content.res.Configuration
+ import android.graphics.Color
+ import android.graphics.Paint
+ import android.graphics.Point
+ import android.os.Handler
++import android.os.UserHandle
+ import android.util.Log
+ import android.util.MathUtils
+ import android.view.Gravity
+@@ -51,6 +54,10 @@
+ import kotlin.math.sign
+ 
+ private const val TAG = "BackPanelController"
++
++// AngelOS: pantalla de SOS de la app app.angeluci.sos (SosActivity).
++private const val ANGELOS_SOS_PACKAGE = "app.angeluci.sos"
++private const val ANGELOS_SOS_ACTION = "app.angeluci.sos.action.SOS"
+ private const val ENABLE_FAILSAFE = true
+ private const val FAILSAFE_DELAY_MS = 350L
+ 
+@@ -295,6 +302,20 @@
+                 }
+             }
+             MotionEvent.ACTION_UP -> {
++                // AngelOS: si se suelta el dedo después de cruzar el umbral del deslizamiento
++                // largo (80 % del ancho), se abre la pantalla de SOS y se cancela el "atrás".
++                // Se hace aquí y no con la acción de LineageOS (tecla atrás con
++                // FLAG_LONG_SWIPE) porque esa solo llega cuando la pantalla tiene un callback de
++                // atrás propio: no funcionaba en la pantalla de inicio ni en la mayoría de apps.
++                if (isLongSwipeEnabled && triggerLongSwipe) {
++                    triggerLongSwipe = false
++                    mView.triggerLongSwipe = false
++                    backCallback.setTriggerLongSwipe(false)
++                    launchAngelOSSos()
++                    updateArrowState(GestureState.CANCELLED)
++                    velocityTracker = null
++                    return
++                }
+                 mView.triggerLongSwipe = triggerLongSwipe
+                 when (currentState) {
+                     GestureState.ENTRY -> {
+@@ -656,9 +677,24 @@
+         windowManager.addView(mView, layoutParams)
+     }
+ 
++    // AngelOS: abre la pantalla de SOS. SosActivity tiene showWhenLocked, así que también
++    // aparece con el móvil bloqueado.
++    private fun launchAngelOSSos() {
++        val intent = Intent(ANGELOS_SOS_ACTION)
++            .setPackage(ANGELOS_SOS_PACKAGE)
++            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
++        Log.i(TAG, "AngelOS: deslizamiento largo, abriendo SOS")
++        try {
++            mView.context.startActivityAsUser(intent, UserHandle.CURRENT)
++        } catch (e: ActivityNotFoundException) {
++            Log.w(TAG, "AngelOS: no se encuentra la app de SOS", e)
++        }
++    }
++
+     override fun setLongSwipeEnabled(enabled: Boolean) {
+-        longSwipeThreshold = if (enabled) MathUtils.min(
+-            displaySize.x * 0.5f, layoutParams.width * 2.5f) else 0.0f
++        // AngelOS: para el SOS hay que cruzar casi toda la pantalla (80 % del ancho).
++        // Un deslizamiento corto sigue siendo "atrás".
++        longSwipeThreshold = if (enabled) displaySize.x * 0.8f else 0.0f
+         isLongSwipeEnabled = longSwipeThreshold > 0
+         setTriggerLongSwipe(isLongSwipeEnabled && triggerLongSwipe)
+     }
+--- a/packages/SystemUI/src/com/android/systemui/navigationbar/gestural/EdgeBackGestureHandler.java
++++ b/packages/SystemUI/src/com/android/systemui/navigationbar/gestural/EdgeBackGestureHandler.java
+@@ -609,10 +609,10 @@
+                 false, new ContentObserver(mUiThreadContext.getHandler()) {
+                     @Override
+                     public void onChange(boolean selfChange) {
+-                        mIsLongSwipeEnabled = Action.fromIntSafe(
+-                                LineageSettings.System.getInt(mContext.getContentResolver(),
+-                                        LineageSettings.System.KEY_EDGE_LONG_SWIPE_ACTION,
+-                                        Action.NOTHING.ordinal())) != Action.NOTHING;
++                        // AngelOS: el deslizamiento largo está siempre activo, porque abre
++                        // la pantalla de SOS (ver BackPanelController). No depende del ajuste
++                        // KEY_EDGE_LONG_SWIPE_ACTION de LineageOS.
++                        mIsLongSwipeEnabled = true;
+                         updateLongSwipeWidth();
+                     }
+                 });

@@ -1,0 +1,134 @@
+diff --git a/packages/SystemUI/src/com/android/systemui/navigationbar/gestural/EdgeBackGestureHandler.java b/packages/SystemUI/src/com/android/systemui/navigationbar/gestural/EdgeBackGestureHandler.java
+index 8ffddad..0fbc5ac 100644
+--- a/packages/SystemUI/src/com/android/systemui/navigationbar/gestural/EdgeBackGestureHandler.java
++++ b/packages/SystemUI/src/com/android/systemui/navigationbar/gestural/EdgeBackGestureHandler.java
+@@ -269,6 +269,10 @@ public class EdgeBackGestureHandler {
+     private boolean mAllowGesture = false;
+     private boolean mLogGesture = false;
+     private boolean mInRejectedExclusion = false;
++    // AngelOS: el gesto actual empezó donde el "atrás" está bloqueado (pantalla de inicio, pantalla
++    // de bloqueo, app que reserva los bordes...). Solo puede abrir el SOS con el deslizamiento
++    // largo; el deslizamiento corto no hace nada y el gesto no se pasa a la animación de atrás.
++    private boolean mAngelOSSosOnly = false;
+     private boolean mIsOnLeftEdge;
+     private boolean mDeferSetIsOnLeftEdge;
+ 
+@@ -326,6 +330,9 @@ public class EdgeBackGestureHandler {
+             new NavigationEdgeBackPlugin.BackCallback() {
+                 @Override
+                 public void triggerBack(boolean isLongPress) {
++                    if (mAngelOSSosOnly) {
++                        return;
++                    }
+                     // Notify FalsingManager that an intentional gesture has occurred.
+                     mFalsingManager.isFalseTouch(BACK_GESTURE);
+                     // Only inject back keycodes when ahead-of-time back dispatching is disabled.
+@@ -354,6 +361,9 @@ public class EdgeBackGestureHandler {
+ 
+                 @Override
+                 public void cancelBack() {
++                    if (mAngelOSSosOnly) {
++                        return;
++                    }
+                     if (mBackAnimation != null) {
+                         mBackAnimation.setTriggerBack(false);
+                     }
+@@ -362,6 +372,9 @@ public class EdgeBackGestureHandler {
+ 
+                 @Override
+                 public void setTriggerBack(boolean triggerBack) {
++                    if (mAngelOSSosOnly) {
++                        return;
++                    }
+                     if (mBackAnimation != null) {
+                         mBackAnimation.setTriggerBack(triggerBack);
+                     }
+@@ -369,6 +382,9 @@ public class EdgeBackGestureHandler {
+ 
+                 @Override
+                 public void setTriggerLongSwipe(boolean triggerLongSwipe) {
++                    if (mAngelOSSosOnly) {
++                        return;
++                    }
+                     if (mBackAnimation != null) {
+                         mBackAnimation.setTriggerLongSwipe(triggerLongSwipe);
+                     }
+@@ -1111,7 +1127,9 @@ public class EdgeBackGestureHandler {
+         MotionEvent cancelEv = MotionEvent.obtain(ev);
+         cancelEv.setAction(MotionEvent.ACTION_CANCEL);
+         mDisplayBackGestureHandlers.get(ev.getDisplayId()).onMotionEvent(cancelEv);
+-        dispatchToBackAnimation(cancelEv);
++        if (!mAngelOSSosOnly) {
++            dispatchToBackAnimation(cancelEv);
++        }
+         cancelEv.recycle();
+     }
+ 
+@@ -1187,11 +1205,22 @@ public class EdgeBackGestureHandler {
+                 mAllowGesture = isBackAllowedCommon && !mUsingThreeButtonNav && isWithinInsets
+                         && isWithinTouchRegion(ev) && !isButtonPressFromTrackpadOrMouse(ev);
+             }
++            // AngelOS: si el "atrás" está bloqueado aquí, el gesto desde el borde sigue
++            // funcionando, pero solo para el SOS (deslizamiento largo).
++            mAngelOSSosOnly = false;
++            if (!mAllowGesture && !mIsTrackpadThreeFingerSwipe && mIsLongSwipeEnabled
++                    && !mUsingThreeButtonNav && isWithinInsets
++                    && !isButtonPressFromTrackpadOrMouse(ev) && isOnEdgeForAngelOSSos(ev)) {
++                mAllowGesture = true;
++                mAngelOSSosOnly = true;
++            }
+             if (mAllowGesture) {
+                 displayBackGestureHandler.setIsLeftPanel(mIsOnLeftEdge);
+                 displayBackGestureHandler.onMotionEvent(ev);
+                 mLastDownEventDisplayId = ev.getDisplayId();
+-                dispatchToBackAnimation(ev);
++                if (!mAngelOSSosOnly) {
++                    dispatchToBackAnimation(ev);
++                }
+             }
+             if (mLogGesture || mIsTrackpadThreeFingerSwipe) {
+                 mDownPoint.set(ev.getX(), ev.getY());
+@@ -1268,7 +1297,10 @@ public class EdgeBackGestureHandler {
+                         return;
+                     } else if (dx > dy && dx > mTouchSlop) {
+                         if (mAllowGesture) {
+-                            if (mBackAnimation == null) {
++                            // AngelOS: en modo solo SOS la animación de atrás no recibe el
++                            // gesto, así que capturamos aquí el toque para que no le llegue
++                            // también a la app de debajo.
++                            if (mBackAnimation == null || mAngelOSSosOnly) {
+                                 pilferPointers(ev.getDisplayId());
+                             }
+                             mThresholdCrossed = true;
+@@ -1282,6 +1314,9 @@ public class EdgeBackGestureHandler {
+             if (mAllowGesture) {
+                 // forward touch
+                 displayBackGestureHandler.onMotionEvent(ev);
++                if (mAngelOSSosOnly) {
++                    return;
++                }
+                 dispatchToBackAnimation(ev);
+                 if (mBackAnimation != null && mThresholdCrossed && !mLastFrameThresholdCrossed) {
+                     mBackAnimation.onThresholdCrossed();
+@@ -1303,6 +1338,21 @@ public class EdgeBackGestureHandler {
+         }
+     }
+ 
++    // AngelOS: el toque empieza en el borde izquierdo o derecho, aunque el "atrás" esté
++    // bloqueado o la app haya reservado esa zona.
++    private boolean isOnEdgeForAngelOSSos(MotionEvent ev) {
++        final int x = (int) ev.getX();
++        final int y = (int) ev.getY();
++        if (ev.getDisplayId() != mMainDisplayId) {
++            return false;
++        }
++        if (mIsInPip && mPipExcludedBounds.contains(x, y)) {
++            return false;
++        }
++        return x < mEdgeWidthLeft + mLeftInset
++                || x >= (mDisplaySize.x - mEdgeWidthRight - mRightInset);
++    }
++
+     private boolean isButtonPressFromTrackpadOrMouse(MotionEvent ev) {
+         boolean isSourceMouseOrTouchpad = ev.getSource() == SOURCE_MOUSE
+                 || ev.getSource() == SOURCE_TOUCHPAD

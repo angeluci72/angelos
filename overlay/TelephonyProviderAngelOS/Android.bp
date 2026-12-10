@@ -1,0 +1,9 @@
+// AngelOS: que Android cargue siempre los APN de la ROM (/product/etc/apns-conf.xml).
+// En los Pixel, TelephonyProviderOverlayProductZumapro (priority 1) delega los APN en la app de
+// Google com.google.android.carrier, que solo los carga una vez, al crear la base de datos en el
+// primer arranque. En el estreno del 2026-12-05 la SIM aún no se había registrado y la base quedó
+// vacía (sin internet). Este overlay (priority 2) vacía apn_source_service.
+runtime_resource_overlay {
+    name: "TelephonyProviderOverlayAngelOS",
+    product_specific: true,
+}

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  AngelOS: permisos privilegiados de las apps de /product/priv-app.
+  LineageOS arranca con ro.control_privapp_permissions=enforce: si una app privilegiada
+  pide un permiso de este tipo y no está en esta lista, el sistema NO ARRANCA.
+-->
+<permissions>
+    <privapp-permissions package="app.angeluci.launcher">
+        <!-- Llamar directamente a emergencias (112) desde el disco de marcar. -->
+        <permission name="android.permission.CALL_PRIVILEGED"/>
+        <!-- Marcar el teléfono como configurado en el primer arranque (sin asistente). -->
+        <permission name="android.permission.WRITE_SECURE_SETTINGS"/>
+        <!-- Sonido de arranque: sin esto Android lo silencia a los pocos segundos. -->
+        <permission name="android.permission.MODIFY_AUDIO_ROUTING"/>
+    </privapp-permissions>
+    <privapp-permissions package="app.angeluci.updater">
+        <!-- Actualizar WhatsApp sin preguntar (AngelOSUpdater). -->
+        <permission name="android.permission.INSTALL_PACKAGES"/>
+    </privapp-permissions>
+</permissions>

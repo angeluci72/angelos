@@ -1,0 +1,20 @@
+// AngelOS: app de SOS (app.angeluci.sos)
+// Se instala firmada con la clave de Angel (PRESIGNED), para poder
+// actualizarla después instalando un APK nuevo firmado con la misma clave.
+android_app_import {
+    name: "AngelOSSOS",
+    apk: "SOS.apk",
+    presigned: true,
+    // El APK ya viene alineado y firmado con v2: la compilación no debe tocarlo.
+    preprocessed: true,
+    product_specific: true,
+    dex_preopt: {
+        enabled: true,
+    },
+    // Librerías opcionales que declara el manifest (vienen de Jetpack WindowManager).
+    // Deben coincidir con las <uses-library android:required="false"> del APK.
+    optional_uses_libs: [
+        "androidx.window.extensions",
+        "androidx.window.sidecar",
+    ],
+}

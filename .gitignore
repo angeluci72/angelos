@@ -1,0 +1,25 @@
+# NUNCA subir claves ni contraseñas de firma
+*.jks
+*.keystore
+*.pk8
+*.pem
+keystore.properties
+local.properties
+lineage-priv/
+
+# APK de terceros (WhatsApp, microG): se descargan de sus webs oficiales
+*.apk
+!apps/SOS/SOS.apk
+
+# Compilación de Android Studio / Gradle
+build/
+.gradle/
+.idea/
+*.iml
+captures/
+.cxx/
+.kotlin/
+
+# Restos de la animación de arranque
+bootanimation/bootanimation.zip.part*
+bootanimation/bootanimation.zip.sha256

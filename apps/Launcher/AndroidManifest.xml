@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="app.angeluci.launcher"
+    android:versionCode="6"
+    android:versionName="1.5">
+
+    <!-- Permiso para pedir el PIN del familiar: solo apps firmadas con la misma clave. -->
+    <permission
+        android:name="app.angeluci.permission.ASK_PIN"
+        android:protectionLevel="signature" />
+
+    <!-- Para ver los iconos de las demás apps y saber si WhatsApp está instalado. -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+
+    <!-- Para llamar desde el disco de marcar (DialActivity). -->
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+    <!-- Para que el 112 se llame directamente, sin pasar por el marcador del sistema.
+         Es un permiso privilegiado: va en privapp-permissions-angelos.xml. -->
+    <uses-permission android:name="android.permission.CALL_PRIVILEGED" />
+    <!-- Marcar el teléfono como configurado en el primer arranque (no hay asistente inicial).
+         También privilegiado: va en privapp-permissions-angelos.xml. -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+    <!-- Que Android no silencie el sonido de arranque con la pantalla de bloqueo encima
+         (AudioFlinger, getHardeningDecision). Privilegiado: privapp-permissions-angelos.xml. -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_ROUTING" />
+
+    <application
+        android:label="@string/app_name"
+        android:theme="@style/AngelOSLauncher">
+
+        <activity
+            android:name=".LauncherActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:clearTaskOnLaunch="true"
+            android:stateNotNeeded="true"
+            android:excludeFromRecents="true"
+            android:screenOrientation="portrait"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|uiMode">
+            <!-- priority 1: gana a Launcher3 sin preguntar al usuario. -->
+            <intent-filter android:priority="1">
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- Disco de marcar. Vive en la tarea del launcher: al ir a inicio se cierra. -->
+        <activity
+            android:name=".DialActivity"
+            android:exported="false"
+            android:label="@string/tile_call"
+            android:screenOrientation="portrait"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|uiMode" />
+        <!-- Pide el PIN del familiar para la puerta de los Ajustes (app AngelOSSettingsGate).
+             Devuelve RESULT_OK si es correcto. Solo pueden abrirla apps con nuestra firma. -->
+        <activity
+            android:name=".PinActivity"
+            android:exported="true"
+            android:permission="app.angeluci.permission.ASK_PIN"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+    </application>
+</manifest>

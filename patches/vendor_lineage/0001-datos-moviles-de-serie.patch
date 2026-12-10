@@ -1,0 +1,13 @@
+diff --git a/config/telephony.mk b/config/telephony.mk
+index 68818467..197fc024 100644
+--- a/config/telephony.mk
++++ b/config/telephony.mk
+@@ -25,6 +25,6 @@ PRODUCT_PRODUCT_PROPERTIES += \
+ PRODUCT_PRODUCT_PROPERTIES += \
+     net.tethering.noprovisioning=true
+ 
+-# Disable mobile data by default
++# AngelOS: mobile data enabled by default (the removed setup wizard used to enable it)
+ PRODUCT_PRODUCT_PROPERTIES += \
+-    ro.com.android.mobiledata=false
++    ro.com.android.mobiledata=true

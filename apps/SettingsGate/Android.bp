@@ -1,0 +1,15 @@
+// AngelOS: puerta de los Ajustes (app.angeluci.settingsgate).
+// Se pone delante de todas las pantallas de la app de Ajustes y pide el PIN del familiar
+// (lo pregunta el launcher, PinActivity). Es privilegiada para que su priority 1001 cuente.
+// Va aparte del launcher: Android nunca elige como pantalla de inicio la app que responde a
+// Settings.ACTION_SETTINGS (HomeRoleBehavior), y eso dejaba a AngelOS sin ser el inicio.
+android_app {
+    name: "AngelOSSettingsGate",
+    srcs: ["src/**/*.java"],
+    sdk_version: "current",
+    product_specific: true,
+    privileged: true,
+    optimize: {
+        enabled: false,
+    },
+}

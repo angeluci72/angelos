@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AngelOS</string>
+
+    <string name="tile_call">Llamar</string>
+    <string name="tile_contacts">Contactos</string>
+    <string name="tile_whatsapp">WhatsApp</string>
+    <string name="tile_camera">Cámara</string>
+    <string name="tile_messages">Mensajes</string>
+    <string name="tile_gallery">Galería</string>
+    <string name="tile_clock">Reloj</string>
+    <string name="tile_calculator">Calculadora</string>
+    <string name="tile_calendar">Calendario</string>
+    <string name="not_installed">%1$s no está instalado</string>
+
+    <string name="dial_call">Llamar</string>
+    <string name="dial_delete">Borrar</string>
+    <string name="dial_empty">Marca primero el número</string>
+    <string name="dial_failed">No se pudo hacer la llamada</string>
+
+    <string name="sos">SOS</string>
+    <string name="sos_hint">Mantén pulsado para pedir ayuda</string>
+    <string name="sos_missing">La app de SOS no está instalada</string>
+
+    <string name="pin_create_title">Crea un PIN para los ajustes</string>
+    <string name="pin_create_message">Lo usará el familiar que configura el teléfono. Mínimo 4 cifras.</string>
+    <string name="pin_enter_title">PIN del familiar</string>
+    <string name="pin_too_short">El PIN debe tener al menos 4 cifras</string>
+    <string name="pin_wrong">PIN incorrecto</string>
+    <string name="pin_saved">PIN guardado</string>
+    <string name="menu_title">Ajustes de AngelOS</string>
+    <string name="menu_sos_contacts">Contactos de SOS</string>
+    <string name="menu_settings">Ajustes del teléfono</string>
+    <string name="menu_change_pin">Cambiar el PIN</string>
+</resources>

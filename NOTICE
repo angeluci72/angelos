@@ -1,0 +1,6 @@
+AngelOS
+Copyright 2026 los autores de AngelOS
+
+Este producto incluye software desarrollado para AngelOS bajo la Licencia Apache 2.0 (ver LICENSE).
+Los parches de la carpeta patches/ modifican código de LineageOS y del Android Open Source Project,
+también bajo la Licencia Apache 2.0.

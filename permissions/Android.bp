@@ -1,0 +1,13 @@
+prebuilt_etc {
+    name: "default-permissions-angelos.xml",
+    src: "default-permissions-angelos.xml",
+    sub_dir: "default-permissions",
+    product_specific: true,
+}
+
+prebuilt_etc {
+    name: "privapp-permissions-angelos.xml",
+    src: "privapp-permissions-angelos.xml",
+    sub_dir: "permissions",
+    product_specific: true,
+}
